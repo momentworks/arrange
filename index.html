@@ -1017,7 +1017,37 @@
     .aux-setup .aux-memo textarea{ height:30px; min-height:30px; }
     .aux-ticket .aux-next{ flex:1 1 200px; }
   }
-  @media print{ .aux-panel, .entry-panel, .ep-ipad-note{ display:none !important; } }
+  /* ===== 기타 권종 입력 ===== */
+  .etc-mini{ flex:0 0 auto; margin-left:6px; padding:4px 7px; border:1px solid #C9A961; border-radius:999px; background:#FFF8E6; color:#8a6d2f; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:inherit; line-height:1.2; }
+  .etc-mini.on{ background:#C9A961; color:#fff; }
+  .etc-line{ font-size:10.5px; color:#8a6d2f; line-height:1.3; margin-top:2px; white-space:normal; }
+  .etc-line:empty{ display:none; }
+  .etc-pop{ position:fixed; z-index:100000; width:290px; max-width:calc(100vw - 16px); background:#fff; color:#2B2A33; border:2px solid #C9A961; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.28); padding:10px 12px 12px; font-size:13px; }
+  .etc-pop[hidden]{ display:none; }
+  .etc-pop .etc-t{ font-weight:800; color:#8a6d2f; margin-bottom:7px; } .etc-pop .etc-t small{ font-weight:600; color:#8a8577; }
+  .etc-pop label{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:5px 0; font-weight:700; font-size:12.5px; }
+  .etc-pop label input{ width:130px; box-sizing:border-box; height:34px; padding:4px 8px; border:2px solid #DCD2B5; border-radius:8px; font-size:16px; text-align:right; font-family:inherit; }
+  .etc-pop label input:focus{ outline:none; border-color:#C9A961; box-shadow:0 0 0 2px rgba(201,169,97,.45); }
+  .etc-pop .etc-sum{ margin:8px 0 2px; padding:6px 8px; border-radius:8px; background:#FAF7EE; font-size:12px; color:#6b6757; line-height:1.4; min-height:18px; }
+  .etc-pop .etc-sum b{ color:#B03A2E; }
+  .etc-pop .etc-btns{ display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+  .etc-pop .etc-btns button{ border:0; border-radius:999px; padding:7px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; background:#EEE9DA; color:#6b6757; }
+  .etc-pop .etc-btns button.ok{ background:#2E3552; color:#fff; }
+  .ep-inrow{ display:flex; align-items:center; gap:6px; } .ep-inrow input{ flex:1 1 auto; min-width:0; }
+  .ep-etc-btn{ flex:0 0 auto; height:38px; padding:0 9px; border:2px solid #C9A961; border-radius:10px; background:rgba(255,248,230,.95); color:#8a6d2f; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  .ep-etc-btn.on{ background:#C9A961; color:#fff; }
+  .ep-etcline{ display:block; font-size:10.5px; font-weight:600; color:#F1DFA8; line-height:1.25; white-space:normal; }
+  .ep-etcline:empty{ display:none; }
+  .ep-f .ep-val.ep-amtval{ flex-direction:column; align-items:flex-start; justify-content:center; }
+  .ep-recent .etc-mini{ margin-left:3px; padding:3px 5px; font-size:10px; }
+  .ep-recent td.autoamt .etc-sm{ display:block; font-size:9.5px; font-weight:600; color:#8a6d2f; white-space:normal; line-height:1.2; }
+  .ep-recent .c-env .inwrap span{ font-size:10.5px; max-width:70px; overflow:hidden; text-overflow:ellipsis; }
+  /* 현장 메모: 설정서를 펼치거나 메모 칸을 누르면 함께 아래로 길어져 여러 줄을 볼 수 있음 */
+  .aux-setup.memo-open{ align-items:stretch; }
+  .aux-setup.memo-open .aux-memo{ display:flex; flex-direction:column; }
+  .aux-setup.memo-open .aux-memo textarea{ flex:1 1 auto; height:auto; min-height:132px; resize:vertical; line-height:1.45; }
+  @media (max-width:1000px){ .aux-setup.memo-open .aux-memo textarea{ min-height:110px; } }
+  @media print{ .aux-panel, .entry-panel, .ep-ipad-note, .etc-pop{ display:none !important; } }
 
   /* ===== 아이패드 전용 보강 (세로/가로 모두) ===== */
   html{ -webkit-text-size-adjust:100%; }
@@ -1271,6 +1301,16 @@
     </div>
   </div>
   <div class="ep-ipad-note editor-only">📱 [아이패드로 외부 키보드 연결해서 사용시] 설정 &gt; 손쉬운 사용 &gt; 전체 키보드 접근 &gt; 켬 으로 설정해 주세요. (Tab 키로 칸 이동이 되도록 하는 설정입니다)</div>
+<div class="etc-pop" id="etcPop" hidden>
+  <div class="etc-t">기타 권종 <small>(만원권 외 · 금액에 합산)</small></div>
+  <label>달러 ($)<input data-k="usd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+  <label>환율 (원/$)<input data-k="rate" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+  <label>수표 (만원)<input data-k="chk" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+  <label>5천원권 (장)<input data-k="b5" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+  <label>1천원권 (장)<input data-k="b1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+  <div class="etc-sum" id="etcSum"></div>
+  <div class="etc-btns"><button type="button" data-a="clear">지우기</button><button type="button" class="ok" data-a="ok">확인</button></div>
+</div>
   <div class="entry-panel editor-only" id="entryPanel">
     <div class="ep-head"><b>입력 전용 영역</b><span class="ep-hint"><b>Tab</b> 다음 칸 · <b>Shift+Tab</b> 이전 칸 · <b>Enter</b> 추가(하객 명단 맨 위 빈 줄부터 순서대로) · <b>Esc</b> 비우기</span></div>
     <div class="ep-grid">
@@ -1278,8 +1318,8 @@
       <label class="ep-f ep-tk"><span class="ep-lbl">식권(성인)</span><input id="ep-adult" type="text" placeholder="0" autocomplete="off"></label>
       <label class="ep-f ep-tk"><span class="ep-lbl">식권(소인)</span><input id="ep-child" type="text" placeholder="0" autocomplete="off"></label>
       <label class="ep-f ep-note"><span class="ep-lbl">비 고 ( 소속, 계좌이체, 기타 특이사항 등 )</span><input id="ep-note" type="text" placeholder="소속 / 계좌이체 / 기타 특이사항" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
-      <label class="ep-f ep-manwon"><span class="ep-lbl">금액 구분 (만원)</span><input id="ep-manwon" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off"></label>
-      <div class="ep-f ep-amt"><span class="ep-lbl">금액</span><span class="ep-val" id="ep-amount">0원</span></div>
+      <label class="ep-f ep-manwon"><span class="ep-lbl">금액 구분 (만원)</span><span class="ep-inrow"><input id="ep-manwon" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off"><button type="button" class="ep-etc-btn" id="ep-etc-btn" tabindex="-1" title="기타 권종(달러·수표·5천원권·1천원권) 입력">＋기타</button></span></label>
+      <div class="ep-f ep-amt"><span class="ep-lbl">금액</span><span class="ep-val ep-amtval"><span id="ep-amount">0원</span><span class="ep-etcline" id="ep-etcline"></span></span></div>
       <label class="ep-f ep-env"><span class="ep-lbl">제출 봉투수</span><input id="ep-env" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="1" autocomplete="off"></label>
       <div class="ep-f ep-proxy"><span class="ep-lbl">대리 제출</span><span class="ep-val" id="ep-proxy">-</span></div>
       <div class="ep-f ep-time"><span class="ep-lbl">시간</span><span class="ep-val" id="ep-time">-</span></div>
@@ -1529,6 +1569,7 @@ function newGuest(){
     envelopeCount:'', // 제출 봉투수(본인 것 포함 몇 개를 한번에 냈는지) - 대리 제출 자동완성에 사용
     adultTicket:0, childTicket:0,
     amountManwon:0, // 금액(만원 단위) 직접입력
+    etc:null, // 기타 권종 {usd,rate,chk,b5,b1} (달러·환율·수표(만원)·5천원권 장수·1천원권 장수)
     note:'',
     proxySubmitter:'', // 대리 제출 시 대리인 성함 수기입력 또는 봉투수 기반 자동 범위("1~3")
     bundleAuto:false, // proxySubmitter가 봉투수로 자동 생성된 값인지 (수기 입력과 구분)
@@ -1700,10 +1741,102 @@ function moveGuestTo(srcId, targetId){
   tbodyEl.addEventListener('pointercancel', function(e){ if(st && e.pointerId === st.pid) finish(false); });
 })();
 
+// ===== 기타 권종 (달러 · 수표 · 5천원권 · 1천원권) =====
+function normEtc(e){
+  if(!e || typeof e !== 'object') return null;
+  const n = v => Math.max(0, Number(v) || 0);
+  const o = { usd:n(e.usd), rate:n(e.rate), chk:n(e.chk), b5:n(e.b5), b1:n(e.b1) };
+  return (o.usd || o.chk || o.b5 || o.b1) ? o : null;
+}
+function etcWon(g){
+  const e = g && g.etc; if(!e) return 0;
+  return Math.round((e.usd||0)*(e.rate||0)) + (e.chk||0)*10000 + (e.b5||0)*5000 + (e.b1||0)*1000;
+}
+function etcSummary(e){
+  e = normEtc(e); if(!e) return '';
+  const L = n => Number(n).toLocaleString('ko-KR'), p = [];
+  if(e.usd) p.push('$' + L(e.usd) + (e.rate ? '×' + L(e.rate) : ' (환율 입력 필요)'));
+  if(e.chk) p.push('수표 ' + L(e.chk) + '만원');
+  if(e.b5) p.push('5천원권 ' + L(e.b5) + '장');
+  if(e.b1) p.push('1천원권 ' + L(e.b1) + '장');
+  return p.join(' · ');
+}
 function guestAmount(g){
-  return (Number(g.amountManwon)||0)*10000;
+  return (Number(g.amountManwon)||0)*10000 + etcWon(g);
 }
 function fmt(n){ return n.toLocaleString('ko-KR')+'원'; }
+// ===== 기타 권종 입력창 (입력 전용 영역 · 최근 입력 확인 · 하객 명단 공용) =====
+const etcPop = { open:false, anchor:null, apply:null, live:false, back:null, dirty:false };
+function etcPopRead(){
+  const o = {}; document.querySelectorAll('#etcPop input').forEach(i=>{ o[i.dataset.k] = Number((i.value||'').replace(/[^0-9]/g,'')) || 0; });
+  return o;
+}
+function etcPopPreview(){
+  const e = etcPopRead(), tmp = { etc: normEtc(e) }, w = etcWon(tmp);
+  const sum = etcSummary(e);
+  document.getElementById('etcSum').innerHTML = tmp.etc ? (esc(sum) + '<br>합계 <b>+' + w.toLocaleString('ko-KR') + '원</b>' + (e.usd && !e.rate ? '<br><b>환율을 입력해 주세요</b>' : '')) : '입력하면 아래 금액에 합산됩니다.';
+}
+function etcRememberRate(e){ try{ if(e && e.usd && e.rate) localStorage.setItem('mw_usd_rate', String(e.rate)); }catch(_){} }
+function etcPopApply(){
+  if(!etcPop.apply) return;
+  const e = etcPopRead(); const n = normEtc(e); etcRememberRate(n); etcPop.apply(n);
+}
+function closeEtcPop(applyIt){
+  if(!etcPop.open) return;
+  if(applyIt && etcPop.dirty && !etcPop.live) etcPopApply();
+  etcPop.open = false; document.getElementById('etcPop').hidden = true;
+  const back = etcPop.back; etcPop.apply = null; etcPop.anchor = null; etcPop.back = null;
+  if(back) setTimeout(()=>{ try{ back.focus(); }catch(_){} }, 0);
+}
+function openEtcPop(anchor, cur, apply, opts){
+  opts = opts || {};
+  if(etcPop.open){ const same = etcPop.anchor === anchor; closeEtcPop(true); if(same) return; }
+  const el = document.getElementById('etcPop');
+  let saved = ''; try{ saved = localStorage.getItem('mw_usd_rate') || ''; }catch(_){}
+  const c = normEtc(cur) || {};
+  el.querySelectorAll('input').forEach(i=>{
+    const k = i.dataset.k, v = c[k];
+    i.value = v ? String(v) : (k === 'rate' ? (saved || '1400') : '');
+  });
+  etcPop.open = true; etcPop.anchor = anchor; etcPop.apply = apply; etcPop.live = !!opts.live; etcPop.back = opts.back || null; etcPop.dirty = false;
+  el.hidden = false; etcPopPreview();
+  const r = anchor.getBoundingClientRect(), w = el.offsetWidth || 290, h = el.offsetHeight || 300;
+  let x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let y = r.bottom + 6; if(y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  setTimeout(()=>{ const f = el.querySelector('input[data-k="usd"]'); try{ f.focus(); f.select(); }catch(_){} }, 0);
+}
+(function(){
+  const el = document.getElementById('etcPop'); if(!el) return;
+  el.addEventListener('input', e=>{
+    const i = e.target; if(!i.dataset || !i.dataset.k) return;
+    const v = i.value.replace(/[^0-9]/g,''); if(v !== i.value) i.value = v;
+    etcPop.dirty = true; etcPopPreview();
+    if(etcPop.live) etcPopApply();
+  });
+  el.addEventListener('focusin', e=>{ const i = e.target; if(i.tagName === 'INPUT') setTimeout(()=>{ try{ if(document.activeElement === i) i.select(); }catch(_){} }, 0); });
+  el.addEventListener('click', e=>{
+    const b = e.target.closest('button[data-a]'); if(!b) return;
+    if(b.dataset.a === 'clear'){
+      el.querySelectorAll('input').forEach(i=>{ if(i.dataset.k !== 'rate') i.value = ''; });
+      etcPopPreview(); etcPop.dirty = true; etcPopApply(); closeEtcPop(false);
+    } else { etcPop.dirty = true; closeEtcPop(true); }
+  });
+  el.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); etcPop.dirty = true; closeEtcPop(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeEtcPop(false); }
+  }, true);
+  document.addEventListener('pointerdown', e=>{
+    if(!etcPop.open) return;
+    if(el.contains(e.target) || (etcPop.anchor && etcPop.anchor.contains(e.target))) return;
+    etcPop.dirty = true; closeEtcPop(true);
+  }, true);
+})();
+function openGuestEtc(id, btn){
+  const g = guests.find(x=>x.id===id); if(!g || session.role !== 'editor') return;
+  openEtcPop(btn, g.etc, n=>{ g.etc = n; syncAmountCell(id); scheduleGuestSave(id); if(window.epRefresh) window.epRefresh(); if(window.__etcColMissing) alert('서버에 기타 권종 저장 칸이 아직 없어(SQL 미실행) 이 기기에만 저장됩니다.'); });
+}
+
 
 function setAmountValue(id, val){
   const g = guests.find(x=>x.id===id);
@@ -1715,6 +1848,8 @@ function syncAmountCell(id){
   const g = guests.find(x=>x.id===id);
   const cell = document.getElementById('amt-'+id);
   if(cell) cell.textContent = fmt(guestAmount(g));
+  const el2 = document.getElementById('etc-'+id); if(el2) el2.textContent = etcSummary(g.etc);
+  const eb = document.getElementById('etcb-'+id); if(eb){ eb.classList.toggle('on', !!g.etc); eb.textContent = g.etc ? '기타✓' : '＋기타'; }
   updateAmountCheckHighlight(id);
   renderSummaryOnly();
 }
@@ -1916,9 +2051,10 @@ function render(){
         <div class="bill-line">
           <span class="bill-label">만원 단위</span>
           <input type="text" inputmode="numeric" pattern="[0-9]*" class="manwon-input${needsCheck ? ' amount-missing-input' : ''}" value="${g.amountManwon}" oninput="this.value=this.value.replace(/[^0-9]/g,'');setAmountValue(${g.id},this.value)" onfocus="selSafe(this)" data-col="3" autocomplete="off" ${ro}>
+          <button type="button" class="etc-mini${g.etc ? ' on' : ''}" id="etcb-${g.id}" tabindex="-1" onclick="openGuestEtc(${g.id}, this)" title="기타 권종(달러·수표·5천원권·1천원권) 입력" ${ro ? 'style="display:none"' : ''}>${g.etc ? '기타✓' : '＋기타'}</button>
         </div>
       </td>
-      <td><span class="amount-val${needsCheck ? ' amount-missing' : ''}" id="amt-${g.id}">${fmt(amount)}</span></td>
+      <td><span class="amount-val${needsCheck ? ' amount-missing' : ''}" id="amt-${g.id}">${fmt(amount)}</span><div class="etc-line" id="etc-${g.id}">${esc(etcSummary(g.etc))}</div></td>
       <td><input class="envelope-input" id="envelope-${g.id}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="${coveredByOther.has(idx) ? '묶음' : '-'}" value="${g.envelopeCount||''}" oninput="this.value=this.value.replace(/[^0-9]/g,'');updateEnvelopeCount(${g.id},this.value)" onfocus="selSafe(this)" data-col="6" autocomplete="off" ${envelopeDisabled}></td>
       <td><input class="proxy-input${g.bundleAuto ? ' proxy-input-auto' : ''}" id="proxy-${g.id}" type="text" placeholder="자동 입력" value="${g.proxySubmitter}" onfocus="selSafe(this)" data-col="5" readonly tabindex="-1" ${ro}></td>
       <td><span class="time-val" id="time-${g.id}">${g.time || '-'}</span></td>
@@ -1945,6 +2081,7 @@ function renderViewerCards(){
     const metaParts = [];
     if((Number(g.adultTicket)||0)!==0) metaParts.push(`식권(성인) ${g.adultTicket}`);
     if((Number(g.childTicket)||0)!==0) metaParts.push(`식권(소인) ${g.childTicket}`);
+    if(g.etc) metaParts.push(`기타 ${esc(etcSummary(g.etc))}`);
     if(g.proxySubmitter) metaParts.push(`대리 ${esc(g.proxySubmitter)}`);
     metaParts.push(g.time || '-');
     return `
@@ -2206,7 +2343,7 @@ async function buildWorkbook(){
     xlCell(wd,'C'+row, `${g.adultTicket||0}/${g.childTicket||0}`, { border:true, fill });
     const ac = xlCell(wd,'D'+row, guestAmount(g), { border:true, bold:true, color:XL.red, fill });
     ac.numFmt = '#,##0"원"';
-    xlCell(wd,'E'+row, g.note||'', { border:true, fill });
+    xlCell(wd,'E'+row, (g.note||'') + (g.etc ? ((g.note ? ' / ' : '') + '[기타] ' + etcSummary(g.etc)) : ''), { border:true, fill });
     xlCell(wd,'F'+row, g.proxySubmitter||'', { border:true, fill });
     xlCell(wd,'G'+row, to24Hour(g.time)||'', { border:true, fill });
     // 관계 구분: 엑셀에서 드롭다운으로 선택 (부 / 모 / 형제자매 / 본인) → [관계별집계] 시트에 자동 반영
@@ -2771,7 +2908,7 @@ function buildPrintHtml(){
         <td>${offset+idx+1}</td>
         <td class="p-name">${esc(g.name)}</td>
         <td>${g.adultTicket||0}/${g.childTicket||0}</td>
-        <td class="p-red">${fmt(guestAmount(g))}</td>
+        <td class="p-red">${fmt(guestAmount(g))}${g.etc ? `<div style="font-size:8px;font-weight:400;color:#777;line-height:1.3;">${esc(etcSummary(g.etc))}</div>` : ''}</td>
         <td class="p-note">${esc(g.note)}</td>
         <td>${esc(g.proxySubmitter)}</td>
         <td>${to24Hour(g.time)}</td>
@@ -3180,7 +3317,8 @@ document.addEventListener('keydown', function(e){
   const IDS = ['ep-name','ep-adult','ep-child','ep-note','ep-manwon','ep-env'];
   const $ = id => document.getElementById(id);
   if(!$('ep-name')) return;
-  const isEmptyRow = g => !(g.name && g.name.trim()) && !(Number(g.amountManwon)>0) && !((Number(g.adultTicket)||0)!==0) && !((Number(g.childTicket)||0)!==0) && !(g.note && g.note.trim());
+  let epEtc = null;   // 입력 전용 영역에서 입력 중인 기타 권종
+  const isEmptyRow = g => !(g.name && g.name.trim()) && !(Number(g.amountManwon)>0) && !etcWon(g) && !((Number(g.adultTicket)||0)!==0) && !((Number(g.childTicket)||0)!==0) && !(g.note && g.note.trim());
   function coveredSet(){
     const set = new Set();
     guests.forEach((bg,i)=>{ if(bg.bundleRange && bg.bundleRange.start===i){ for(let j=bg.bundleRange.start+1;j<=bg.bundleRange.end;j++) set.add(j); } });
@@ -3196,7 +3334,9 @@ document.addEventListener('keydown', function(e){
     const env = $('ep-env');
     env.disabled = cov; env.placeholder = cov ? '묶음' : '1';
     if(cov) env.value = '';
-    $('ep-amount').textContent = fmt(num('ep-manwon')*10000);
+    $('ep-amount').textContent = fmt(num('ep-manwon')*10000 + etcWon({ etc: epEtc }));
+    $('ep-etcline').textContent = etcSummary(epEtc);
+    const eb = $('ep-etc-btn'); eb.classList.toggle('on', !!epEtc); eb.textContent = epEtc ? '기타✓' : '＋기타';
     let proxy = '-';
     if(cov && guests[idx] && guests[idx].proxySubmitter) proxy = guests[idx].proxySubmitter;
     else if(!cov && num('ep-env') >= 2) proxy = `${idx+1}~${idx+num('ep-env')}`;
@@ -3211,6 +3351,8 @@ document.addEventListener('keydown', function(e){
   const esc2 = t => String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const envText = (g,i) => g.proxySubmitter ? ('대리 ' + g.proxySubmitter) : ((g.bundleRange && g.bundleRange.start===i && g.bundleRange.end>i) ? ('봉투 ' + (g.bundleRange.end-g.bundleRange.start+1) + '개') : '-');
   const rin = (g, f, v, cls, ph) => `<input class="rin ${cls||''}" type="text" ${cls&&cls.indexOf('n')>=0?'inputmode="numeric" pattern="[0-9]*"':''} data-id="${g.id}" data-f="${f}" value="${esc2(v)}" ${ph?`placeholder="${ph}"`:''} tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+  const amtHtml = g => guestAmount(g) > 0 ? esc2(fmt(guestAmount(g))) + (g.etc ? `<small class="etc-sm">${esc2(etcSummary(g.etc))}</small>` : '') : '미입력';
+  const envCellHtml = (g,i,cov) => cov ? esc2(envText(g,i)) : `<div class="inwrap">${rin(g,'envelopeCount',g.envelopeCount||'','n','1')}<span>${g.proxySubmitter ? esc2('대리 '+g.proxySubmitter) : '개'}</span></div>`;
   function headHtml(count, nextIdx, rng){
     return `<div class="ep-recent-head"><b>🔎 입력 확인·수정 (전체 ${count}건 · 5줄씩 보임, 위아래로 스크롤)</b><span>다음 입력 → ${nextIdx+1}번 줄${rng && rng.nextText ? ' · 다음 식권 ' + rng.nextText : ''}</span></div>`;
   }
@@ -3226,7 +3368,10 @@ document.addEventListener('keydown', function(e){
       box.querySelectorAll('tr[data-id]').forEach(tr=>{
         const i = guests.findIndex(x=>String(x.id)===tr.dataset.id); if(i<0) return; const g = guests[i];
         const set = (c,t)=>{ const e = tr.querySelector('.'+c); if(e) e.textContent = t; };
-        set('c-tkno', rng && rng.per[i] ? rng.per[i] : '-'); set('c-env', envText(g,i)); set('c-time', to24Hour(g.time)||'-'); set('c-amt', (Number(g.amountManwon)||0) ? fmt(guestAmount(g)) : '미입력');
+        set('c-tkno', rng && rng.per[i] ? rng.per[i] : '-'); set('c-time', to24Hour(g.time)||'-'); const ca = tr.querySelector('.c-amt'); if(ca) ca.innerHTML = amtHtml(g);
+        const ce = tr.querySelector('.c-env'), cov = coveredSet().has(i);
+        if(ce && !ce.contains(document.activeElement) && ce.dataset.cov !== (cov ? '1' : '0')){ ce.innerHTML = envCellHtml(g,i,cov); ce.dataset.cov = cov ? '1' : '0'; }
+        else if(ce && cov){ ce.textContent = envText(g,i); }
       });
       return;
     }
@@ -3243,12 +3388,12 @@ document.addEventListener('keydown', function(e){
         + `<td><div class="pair">${rin(g,'adultTicket',g.adultTicket||0,'s')}${rin(g,'childTicket',g.childTicket||0,'s')}</div></td>`
         + `<td class="tkno c-tkno">${esc2(tn)}</td>`
         + `<td>${rin(g,'note',g.note,'nt','비고')}</td>`
-        + `<td><div class="inwrap">${rin(g,'amountManwon',g.amountManwon||0,'n')}<span>만원</span></div></td>`
-        + `<td class="autoamt c-amt">${(Number(g.amountManwon)||0)?fmt(guestAmount(g)):'미입력'}</td>`
-        + `<td class="c-env">${esc2(envText(g,i))}</td><td class="c-time">${esc2(to24Hour(g.time))||'-'}</td>`
+        + `<td><div class="inwrap">${rin(g,'amountManwon',g.amountManwon||0,'n')}<span>만원</span><button type="button" class="etc-mini${g.etc?' on':''}" data-etc="${g.id}" tabindex="-1" title="기타 권종(달러·수표·5천원권·1천원권)">${g.etc?'기타✓':'＋기타'}</button></div></td>`
+        + `<td class="autoamt c-amt">${amtHtml(g)}</td>`
+        + `<td class="c-env" data-cov="${coveredSet().has(i)?'1':'0'}">${envCellHtml(g,i,coveredSet().has(i))}</td><td class="c-time">${esc2(to24Hour(g.time))||'-'}</td>`
         + `</tr>`;
     }).join('');
-    box.innerHTML = head + `<div class="ep-rscroll"><table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:9%"><col style="width:10%"><col><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:6%"></colgroup><thead><tr><th>No</th><th>성함</th><th>식권(성/소)</th><th>식권번호</th><th>비고</th><th class="th-in">금액 입력<br>(만원)</th><th class="th-auto">금액<br>(자동 계산)</th><th>봉투/대리</th><th>시간</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    box.innerHTML = head + `<div class="ep-rscroll"><table><colgroup><col style="width:4%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col><col style="width:15%"><col style="width:14%"><col style="width:12%"><col style="width:6%"></colgroup><thead><tr><th>No</th><th>성함</th><th>식권(성/소)</th><th>식권번호</th><th>비고</th><th class="th-in">금액 입력<br>(만원)</th><th class="th-auto">금액<br>(자동 계산)</th><th>제출 봉투수<br>/대리</th><th>시간</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     const sc = box.querySelector('.ep-rscroll');
     if(sc) sc.scrollTop = wasBottom ? sc.scrollHeight : oldTop;
   }
@@ -3261,8 +3406,15 @@ document.addEventListener('keydown', function(e){
       if(f !== 'name' && f !== 'note'){ const v = (f === 'adultTicket' || f === 'childTicket') ? el.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'') : el.value.replace(/[^0-9]/g,''); if(v !== el.value) el.value = v; }
       if(f === 'name' || f === 'note') updateField(id, f, el.value);
       else if(f === 'amountManwon') setAmountValue(id, el.value);
+      else if(f === 'envelopeCount') updateEnvelopeCount(id, el.value);
       else setTicketValue(id, f, el.value);
+      if(f === 'envelopeCount') scheduleGuestSave(id);
       render();
+    });
+    box.addEventListener('click', function(e){
+      const b = e.target.closest && e.target.closest('button[data-etc]'); if(!b) return;
+      const id = Number(b.dataset.etc), g = guests.find(x=>x.id===id); if(!g) return;
+      openEtcPop(b, g.etc, n=>{ g.etc = n; scheduleGuestSave(id); render(); if(window.__etcColMissing) alert('서버에 기타 권종 저장 칸이 아직 없어(SQL 미실행) 이 기기에만 저장됩니다.'); });
     });
     box.addEventListener('focusin', function(e){
       const el = e.target; if(el.classList && el.classList.contains('rin')) setTimeout(()=>{ try{ if(document.activeElement===el && !(window.langGuardActive&&langGuardActive())) el.select(); }catch(_){} },0);
@@ -3291,7 +3443,7 @@ document.addEventListener('keydown', function(e){
 
   function msg(t, warn){ const m = $('ep-msg'); m.textContent = t; m.classList.toggle('warn', !!warn); }
 
-  function clearForm(){ IDS.forEach(id=>{ $(id).value=''; }); refresh(); }
+  function clearForm(){ IDS.forEach(id=>{ $(id).value=''; }); epEtc = null; refresh(); }
 
   function commit(){
     if(session.role !== 'editor') return;
@@ -3306,6 +3458,7 @@ document.addEventListener('keydown', function(e){
     g.childTicket = snum('ep-child');
     g.note = $('ep-note').value.trim();
     g.amountManwon = num('ep-manwon');
+    g.etc = normEtc(epEtc);
     g.time = formatNowTime();
     let n = 1;
     if(cov){ g.envelopeCount = ''; }
@@ -3314,7 +3467,7 @@ document.addEventListener('keydown', function(e){
     render();
     if(!cov && n >= 2) applyEnvelopeBundle(g.id);
     scheduleGuestSave(g.id);
-    const warnAmount = g.amountManwon === 0;
+    const warnAmount = guestAmount(g) === 0;
     clearForm();
     msg(`✔ ${idx+1}번 ${name} 님 추가됨` + (warnAmount ? ' · 금액이 0원입니다. 확인해 주세요.' : ''), warnAmount);
     const tr = document.querySelector(`#tbody tr[data-row="${idx}"]`);
@@ -3329,13 +3482,16 @@ document.addEventListener('keydown', function(e){
   });
   IDS.forEach(id=>{ $(id).addEventListener('focus', ()=>{ const el=$(id); setTimeout(()=>{ try{ if(document.activeElement===el && !langGuardActive()) el.select(); }catch(_){} },0); }); });
   $('ep-add').addEventListener('click', commit);
+  $('ep-etc-btn').addEventListener('click', ()=>{
+    openEtcPop($('ep-etc-btn'), epEtc, n=>{ epEtc = n; refresh(); }, { live:true, back:$('ep-manwon') });
+  });
   $('ep-clear').addEventListener('click', ()=>{ clearForm(); msg(''); $('ep-name').focus(); });
 
   // Enter: 어느 칸에서든 '추가'. 키를 누를 때는 건드리지 않고(키보드가 한글 글자를 정상 확정하도록) 키를 뗄 때 추가. 칸 이동은 Tab / Shift+Tab
   let pending = null;
   $('entryPanel').addEventListener('keydown', function(e){
     const el = e.target;
-    if(e.key === 'Escape'){ if(el.classList && el.classList.contains('rin')){ $('ep-name').focus(); return; } clearForm(); msg(''); $('ep-name').focus(); return; }
+    if(e.key === 'Escape'){ if(el.closest && el.closest('#etcPop')) return; if(el.classList && el.classList.contains('rin')){ $('ep-name').focus(); return; } clearForm(); msg(''); $('ep-name').focus(); return; }
     if(e.key === 'Enter' && IDS.indexOf(el.id) >= 0 && !e.repeat){
       pending = { el, t: Date.now() };
     }
@@ -3414,7 +3570,7 @@ document.addEventListener('keydown', function(e){
   function renderMetrics(){
     const named = guests.filter(g=>g.name && g.name.trim()!=='');
     const total = guests.reduce((a,g)=>a+guestAmount(g),0);
-    const missing = named.filter(g=>!(Number(g.amountManwon)>0)).length;
+    const missing = named.filter(g=>!(guestAmount(g)>0)).length;
     let maxG = null; named.forEach(g=>{ if(!maxG || guestAmount(g) > guestAmount(maxG)) maxG = g; });
     const r = calc();
     const proxyN = guests.filter(g=>g.proxySubmitter).length;
@@ -3524,6 +3680,9 @@ const SECTIONS = [
     const row = (k) => g(k) ? [MWF.label(k), g(k)] : null;
     const rows = ks => ks.map(row).filter(Boolean);
     const topics = [];
+    // 0) 혼주 성함 (신랑측 · 신부측 부모님)
+    const hrow = (lab, k) => g(k) ? [lab, g(k)] : null;
+    topics.push({ k:'host', t:'혼주 성함', sum: [g('groom_side_name') && ('신랑측 ' + g('groom_side_name')), g('bride_side_name') && ('신부측 ' + g('bride_side_name'))].filter(Boolean).join(' · '), rows: [hrow('신랑측 혼주 (아버님 / 어머님)','groom_side_name'), hrow('신부측 혼주 (아버님 / 어머님)','bride_side_name')].filter(Boolean) });
     // 1) 관계 설정
     const rel = g('relation_type') + (g('relation_type_etc') ? (g('relation_type') ? ' / ' : '') + g('relation_type_etc') : '');
     topics.push({ k:'rel', t:'관계 설정', sum: rel, rows: rows(['relation_type','relation_type_etc','agency_awareness']) });
@@ -3608,7 +3767,7 @@ const SECTIONS = [
       const when = setupData.__at ? new Date(setupData.__at) : null;
       stat.textContent = '✔ 설정서 연동됨' + (setupData.__file ? ' · ' + setupData.__file.replace(/\.pdf$/i,'') : '') + (when && !isNaN(when) ? ' · ' + (when.getMonth()+1) + '/' + when.getDate() + ' ' + String(when.getHours()).padStart(2,'0') + ':' + String(when.getMinutes()).padStart(2,'0') + (setupData.__mw ? ' 제출' : '') : '') + (setupData.__mw && setupAt ? ' · ' + setupAt + ' 확인' : '');
       body.className = 'aux-setup-body topics';
-      const SHORT = { rel:'관계', money:'정리', bank:'계좌이체', paid:'식권지급', vip:'VIP', guide:'안내' };
+      const SHORT = { host:'혼주', rel:'관계', money:'정리', bank:'계좌이체', paid:'식권지급', vip:'VIP', guide:'안내' };
       const line = setupData.__topics.map(t=> '<b>' + esc(SHORT[t.k] || t.t) + '</b> ' + (t.sum ? esc(t.sum) : '<i>-</i>')).join('<span class="sp">│</span>');
       const full = setupData.__topics.map(t=>
         `<div class="tpb ${t.vip ? 'vip' : ''}"><div class="tpt">${esc(t.t)}</div>` + (t.rows.length ? t.rows.map(([k,v])=>'<div class="kv"><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>').join('') : '<div class="kv"><span style="color:#9a9588">작성 안 됨</span></div>') + '</div>').join('');
@@ -3690,6 +3849,18 @@ const SECTIONS = [
   ['aux-start','aux-startc'].forEach(num);
   $('aux-sep').addEventListener('change', syncCfg);
   $('aux-memo').addEventListener('input', syncCfg);
+  // 메모 칸 펼침: 설정서 요약을 펼쳤거나 메모 칸에 커서가 있으면 함께 아래로 길어짐
+  (function(){
+    const card = document.querySelector('.aux-setup'), body = $('aux-setup-body'), memo = $('aux-memo');
+    if(!card || !body || !memo) return;
+    let memoFocus = false;
+    const sync = ()=> card.classList.toggle('memo-open', memoFocus || !!body.querySelector('details[open]'));
+    memo.addEventListener('focus', ()=>{ memoFocus = true; sync(); });
+    memo.addEventListener('blur', ()=>{ memoFocus = false; sync(); });
+    body.addEventListener('toggle', sync, true);
+    new MutationObserver(sync).observe(body, { childList:true });
+    sync();
+  })();
   ['aux-start','aux-startc'].forEach(id=>$(id).addEventListener('focus', ()=>{ const el=$(id); setTimeout(()=>{ try{ if(document.activeElement===el && !(window.langGuardActive&&langGuardActive())) el.select(); }catch(_){} },0); }));
 
   function refresh(){
@@ -4162,6 +4333,7 @@ async function loadEventData(){
         adultTicket: r.adult_ticket || 0,
         childTicket: r.child_ticket || 0,
         amountManwon: r.amount_manwon || 0,
+        etc: normEtc(r.amount_etc),
         note: r.note || '',
         proxySubmitter: r.proxy_submitter || '',
         bundleAuto: false,
@@ -4169,6 +4341,12 @@ async function loadEventData(){
         time: r.recorded_time || ''
       });
     });
+  }
+
+  // 서버에 '기타 권종' 저장 칸(amount_etc)이 아직 없으면(SQL 미실행) 이 기기에 보관해 둔 값으로 보완
+  window.__etcColMissing = !!(rows && rows.length && !('amount_etc' in rows[0]));
+  if(window.__etcColMissing){
+    try{ const c = JSON.parse(localStorage.getItem('mw_etc_' + session.eventId) || '{}'); guests.forEach(g=>{ if(!g.etc && c[g.id]) g.etc = normEtc(c[g.id]); }); }catch(_){}
   }
 
   // 입력자는 최소 100줄이 항상 준비되어 있도록 빈 줄을 채워둠 (조회자는 저장된 만큼만 표시)
@@ -4201,7 +4379,7 @@ function metaSnapshot(){
   };
 }
 function guestPayload(g){
-  return { seq:g.id, name:g.name, adultTicket:g.adultTicket, childTicket:g.childTicket, amountManwon:g.amountManwon, note:g.note, proxySubmitter:g.proxySubmitter, time:g.time };
+  return { seq:g.id, name:g.name, adultTicket:g.adultTicket, childTicket:g.childTicket, amountManwon:g.amountManwon, etc:(g.etc||null), note:g.note, proxySubmitter:g.proxySubmitter, time:g.time };
 }
 // 대기 중인 변경사항을 기기(localStorage)에도 보관 → 오프라인 중 새로고침/앱 종료가 있어도 복구
 function persistQueue(){
@@ -4227,7 +4405,7 @@ function restorePendingQueue(){
       let g = guests.find(x=>x.id===id);
       if(!g){ g = newGuest(); g.id = id; guests.push(g); }
       g.name = p.name || ''; g.adultTicket = p.adultTicket || 0; g.childTicket = p.childTicket || 0;
-      g.amountManwon = p.amountManwon || 0; g.note = p.note || ''; g.proxySubmitter = p.proxySubmitter || ''; g.time = p.time || '';
+      g.amountManwon = p.amountManwon || 0; g.etc = normEtc(p.etc); g.note = p.note || ''; g.proxySubmitter = p.proxySubmitter || ''; g.time = p.time || '';
       dirtyGuests.add(id); dirtyVer[id] = (dirtyVer[id]||0) + 1;
     });
     guests.sort((a,b)=>a.id-b.id);
@@ -4269,6 +4447,11 @@ function updateSaveStatus(){
 
 function scheduleGuestSave(id){
   if(session.role !== 'editor') return;
+  try{   // 기타 권종은 이 기기에도 함께 보관 (서버 SQL 적용 전 안전장치)
+    const k = 'mw_etc_' + session.eventId, c = JSON.parse(localStorage.getItem(k) || '{}'), gg = guests.find(x=>x.id===id);
+    if(gg && gg.etc) c[id] = gg.etc; else delete c[id];
+    localStorage.setItem(k, JSON.stringify(c));
+  }catch(_){}
   dirtyGuests.add(id);
   dirtyVer[id] = (dirtyVer[id]||0) + 1;
   persistQueue();
@@ -4463,6 +4646,7 @@ function handleRealtimeGuestChange(payload){
     g.adultTicket = rowObj.adult_ticket || 0;
     g.childTicket = rowObj.child_ticket || 0;
     g.amountManwon = rowObj.amount_manwon || 0;
+    g.etc = normEtc(rowObj.amount_etc);
     g.note = rowObj.note || '';
     g.proxySubmitter = rowObj.proxy_submitter || '';
     g.time = rowObj.recorded_time || '';
@@ -4498,6 +4682,7 @@ const HISTORY_FIELD_MAP = [
   { label:'식권(성인)', beforeKey:'adult_ticket', afterKey:'adultTicket' },
   { label:'식권(소인)', beforeKey:'child_ticket', afterKey:'childTicket' },
   { label:'금액(만원)', beforeKey:'amount_manwon', afterKey:'amountManwon' },
+  { label:'기타 권종', beforeKey:'amount_etc', afterKey:'etc' },
   { label:'비고', beforeKey:'note', afterKey:'note' },
   { label:'대리 제출', beforeKey:'proxy_submitter', afterKey:'proxySubmitter' },
   { label:'접수시간', beforeKey:'recorded_time', afterKey:'time' }
@@ -4546,11 +4731,12 @@ function buildHistoryDiff(row){
   // update: 변경된 필드만 표시
   const before = row.before || {};
   const after = row.after || {};
-  const changed = HISTORY_FIELD_MAP.filter(f => String(before[f.beforeKey] ?? '') !== String(after[f.afterKey] ?? ''));
+  const hv = v => (v && typeof v === 'object') ? etcSummary(v) : v;
+  const changed = HISTORY_FIELD_MAP.filter(f => String(hv(before[f.beforeKey]) ?? '') !== String(hv(after[f.afterKey]) ?? ''));
   if(!changed.length) return '변경사항 없음';
   return changed.map(f => {
-    const oldV = before[f.beforeKey];
-    const newV = after[f.afterKey];
+    const oldV = hv(before[f.beforeKey]);
+    const newV = hv(after[f.afterKey]);
     return `<span class="fld">${f.label}</span> <span class="old">${esc(oldV===''||oldV==null?'(빈칸)':oldV)}</span> → <span class="new">${esc(newV===''||newV==null?'(빈칸)':newV)}</span>`;
   }).join('<br>');
 }
