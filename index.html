@@ -177,7 +177,7 @@
     background:linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-deep));
     z-index:1;
   }
-  .table-scroll table{border-collapse:collapse;width:100%;min-width:1260px;}
+  .table-scroll table{border-collapse:collapse;width:100%;min-width:1290px;}
   .table-scroll thead th{
     position:sticky;top:0;background:var(--navy);color:#fff;
     font-size:12.5px;font-weight:600;letter-spacing:.02em;
@@ -235,9 +235,9 @@
 
   .denom-cell{min-width:130px;padding:8px 8px !important;}
   .bill-line{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 2px;}
-  .bill-label{font-size:11px;color:var(--ink-soft);font-weight:700;white-space:nowrap;}
+  .bill-label{font-size:11px;color:var(--ink-soft);font-weight:700;white-space:nowrap;display:none;}   /* 머리글에 (만원) 표시 → 입력칸을 넓게 */
   .manwon-input{
-    width:64px;border:1px solid var(--line);border-radius:8px;
+    width:72px;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;
     text-align:center;font-weight:700;font-size:15px;padding:8px 4px;
     font-family:inherit;color:var(--ink);background:#fff;
   }
@@ -1069,17 +1069,22 @@
   /* 아이패드 가로/세로: 표가 화면 폭에 맞게 들어오도록 (가로 스크롤 없이 모든 칸/버튼이 보이게) */
   @media (min-width:700px) and (max-width:1210px){
     .table-scroll table{ min-width:0 !important; width:100%; table-layout:fixed; }
-    .table-scroll thead th:nth-child(1), .table-scroll tbody td:nth-child(1){ width:76px; }
-    .table-scroll thead th:nth-child(2){ width:118px !important; }
-    .table-scroll thead th:nth-child(3), .table-scroll thead th:nth-child(4){ width:54px !important; }
+    .table-scroll thead th:nth-child(1), .table-scroll tbody td:nth-child(1){ width:58px; }
+    .table-scroll thead th:nth-child(2){ width:122px !important; }
+    .table-scroll thead th:nth-child(3), .table-scroll thead th:nth-child(4){ width:64px !important; }
     .table-scroll thead th:nth-child(5){ min-width:0 !important; width:auto !important; }
-    .table-scroll thead th:nth-child(6){ width:104px !important; }
-    .table-scroll thead th:nth-child(7){ width:86px !important; }
-    .table-scroll thead th:nth-child(8){ width:56px !important; }
-    .table-scroll thead th:nth-child(9){ width:88px !important; }
-    .table-scroll thead th:nth-child(10){ width:76px !important; }
-    .table-scroll thead th:nth-child(11){ width:48px !important; }
-    .table-scroll thead th:nth-child(12){ width:86px !important; }
+    .table-scroll thead th:nth-child(6){ width:132px !important; }
+    .table-scroll thead th:nth-child(7){ width:132px !important; }
+    .table-scroll thead th:nth-child(8){ width:68px !important; }
+    .table-scroll thead th:nth-child(9){ width:84px !important; }
+    .table-scroll thead th:nth-child(10){ width:72px !important; }
+    .table-scroll thead th:nth-child(11){ width:46px !important; }
+    .table-scroll thead th:nth-child(12){ width:80px !important; }
+    .manwon-input{ width:auto !important; flex:1 1 0; min-width:0; }
+    .bill-line{ gap:4px; }
+    .bill-line .etc-mini{ margin-left:0; padding:5px 6px; }
+    .amount-val{ font-size:14.5px; }
+    .etc-line{ font-size:10.5px; }
     .table-scroll thead th{ white-space:normal; padding:10px 3px; font-size:11.5px; line-height:1.25; }
     .table-scroll tbody td{ padding:8px 3px; overflow:hidden; }
     .denom-cell{ min-width:0 !important; padding:6px 3px !important; }
@@ -1094,15 +1099,21 @@
     .row-actions{ gap:4px; }
     .no-cell{ gap:2px; }
   }
+  @media (min-width:700px) and (max-width:1100px){
+    .table-scroll thead th:nth-child(9), .table-scroll tbody td:nth-child(9),
+    .table-scroll thead th:nth-child(10), .table-scroll tbody td:nth-child(10){ display:none; }   /* 좁은 화면: 대리 제출(자동)·접수 시간 칸 숨김 → 입력 칸을 넓게 (데이터/출력에는 그대로 포함) */
+  }
   @media (min-width:700px) and (max-width:900px){
     .table-scroll thead th:nth-child(9), .table-scroll tbody td:nth-child(9),
     .table-scroll thead th:nth-child(10), .table-scroll tbody td:nth-child(10),
     .table-scroll thead th:nth-child(11), .table-scroll tbody td:nth-child(11){ display:none; }   /* 세로 화면: 대리 제출(자동)·접수 시간 칸 숨김 → 비고 칸 넓게 (데이터/출력에는 그대로 포함) */
-    .table-scroll thead th:nth-child(1), .table-scroll tbody td:nth-child(1){ width:70px; }
-    .table-scroll thead th:nth-child(2){ width:104px !important; }
-    .table-scroll thead th:nth-child(3), .table-scroll thead th:nth-child(4){ width:48px !important; }
-    .table-scroll thead th:nth-child(6){ width:80px !important; }
-    .table-scroll thead th:nth-child(7){ width:84px !important; }
+    .table-scroll thead th:nth-child(1), .table-scroll tbody td:nth-child(1){ width:52px; }
+    .table-scroll thead th:nth-child(2){ width:98px !important; }
+    .table-scroll thead th:nth-child(3), .table-scroll thead th:nth-child(4){ width:52px !important; }
+    .table-scroll thead th:nth-child(6){ width:112px !important; }
+    .table-scroll thead th:nth-child(7){ width:98px !important; }
+    .table-scroll thead th:nth-child(8){ width:60px !important; }
+    .table-scroll thead th:nth-child(12){ width:74px !important; }
     /* 상단 요약 막대를 낮게 */
     .summary-bar{ padding:6px 4px 8px; margin-bottom:16px; }
     .summary-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
@@ -1334,15 +1345,15 @@
       <thead>
         <tr>
           <th style="width:64px;">No</th>
-          <th style="width:170px;">성함</th>
+          <th style="width:150px;">성함</th>
           <th style="width:70px;">식권<br>(성인)</th>
           <th style="width:70px;">식권<br>(소인)</th>
           <th style="min-width:200px;">비 고( 소속, 계좌이체, 기타 특이사항 등 )</th>
-          <th style="width:130px;">금액 구분</th>
-          <th style="width:100px;">금액</th>
-          <th style="width:76px;">제출<br>봉투수</th>
-          <th style="width:120px;">대리 제출</th>
-          <th style="width:110px;">시간</th>
+          <th style="width:150px;">금액 구분<br>(만원)</th>
+          <th style="width:150px;">금액</th>
+          <th style="width:84px;">제출<br>봉투수</th>
+          <th style="width:110px;">대리 제출</th>
+          <th style="width:100px;">시간</th>
           <th style="width:64px;">감사인사<br>체크</th>
           <th style="width:74px;"></th>
         </tr>
