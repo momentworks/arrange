@@ -1128,6 +1128,13 @@
   #tbody td.denom-cell .pay-line{ flex-wrap:wrap; gap:2px 6px; margin-top:4px; }
   #tbody td.denom-cell .pay-line label{ gap:2px; font-size:10.5px; letter-spacing:-.02em; }
   #tbody td.denom-cell .pay-line input{ width:13px; height:13px; }
+  .low-body td.am.miss{ color:#fff; } .low-body td.am.miss{ background:#E0584A !important; border-radius:0; font-size:11.5px; }
+  .low-head span{ font-size:14px !important; white-space:nowrap; }
+  /* 5만원 미만 영역: 제목이 길어져도 목록이 겹치지 않게 (세로 배치 · 높이는 입력 영역에 맞춤) */
+  .low-panel{ display:flex; flex-direction:column; contain:size; min-height:260px; }
+  .low-head{ flex-wrap:wrap; row-gap:2px; } .low-head b{ font-size:12.5px; }
+  .low-head span{ font-size:13px !important; margin-left:auto; }
+  .low-body{ position:static !important; flex:1 1 0; min-height:0; margin-top:2px; }
   @media print{ .aux-panel, .entry-panel, .ep-ipad-note, .etc-pop{ display:none !important; } }
 
   /* ===== 아이패드 전용 보강 (세로/가로 모두) ===== */
@@ -1415,7 +1422,7 @@
       <label class="ep-f ep-tk"><span class="ep-lbl">식권(소인)</span><input id="ep-child" type="text" placeholder="0" autocomplete="off"></label>
       <label class="ep-f ep-note"><span class="ep-lbl">비 고 ( 소속, 계좌이체, 기타 특이사항 등 )</span><input id="ep-note" type="text" placeholder="소속 / 계좌이체 / 기타 특이사항" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
       <label class="ep-f ep-manwon"><span class="ep-lbl">금액 구분 (만원)</span><span class="ep-inrow"><input id="ep-manwon" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off"><button type="button" class="ep-etc-btn" id="ep-etc-btn" tabindex="-1" title="기타 권종(달러·수표·5천원권·1천원권) 입력">＋기타</button></span></label>
-      <div class="ep-f ep-amt"><span class="ep-lbl">금액</span><span class="ep-val ep-amtval"><span id="ep-amount">0원</span><span class="ep-etcline" id="ep-etcline"></span></span></div>
+      <div class="ep-f ep-amt"><span class="ep-lbl">금액 (자동 계산)</span><span class="ep-val ep-amtval"><span id="ep-amount">0원</span><span class="ep-etcline" id="ep-etcline"></span></span></div>
       <label class="ep-f ep-env"><span class="ep-lbl">제출 봉투수</span><input id="ep-env" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="1" autocomplete="off"></label>
       <div class="ep-f ep-proxy"><span class="ep-lbl">대리 제출</span><span class="ep-val" id="ep-proxy">-</span></div>
       <div class="ep-f ep-time"><span class="ep-lbl">시간</span><span class="ep-val" id="ep-time">-</span></div>
@@ -1425,8 +1432,8 @@
     <div class="ep-recent" id="ep-recent"></div>
   </div>
   <aside class="low-panel" id="lowPanel" aria-label="5만원 미만 하객">
-    <div class="low-head"><b>💡 5만원 미만 하객 <em class="low-must">필수 확인</em></b><span id="lowCount">0명</span></div>
-    <div class="low-sub">금액을 입력한 하객 중 5만원 미만 내역(계좌이체 · 직접 전달은 제외)</div>
+    <div class="low-head"><b>💡 금액 미작성 or 5만원 미만 하객 <em class="low-must">필수 확인</em></b><span id="lowCount">0명</span></div>
+    <div class="low-sub">금액을 아직 적지 않은 하객과 5만원 미만 내역을 모두 더블체크해요 (계좌이체 · 직접 전달은 제외)</div>
     <div class="low-body" id="lowBody"></div>
   </aside>
   </div>
@@ -1855,7 +1862,9 @@ const PAY_LABEL = { transfer:'계좌이체', direct:'직접 전달' };
 function payOf(g){ return (g && g.etc && g.etc.pay) || ''; }
 function payLabel(g){ return PAY_LABEL[payOf(g)] || ''; }
 function hasEtcVals(e){ return !!(e && (e.usd || e.chk || e.b5 || e.b1)); }
-function amountText(g){ return payLabel(g) || fmt(guestAmount(g)); }
+function amountText(g){ return fmt(guestAmount(g)); }   // 계좌이체 · 직접 전달도 금액은 0원 (비고에 표시)
+function stripPayNote(n){ return String(n||'').split(/\s*\/\s*/).filter(t=> t.trim() && t.trim()!=='계좌이체' && t.trim()!=='직접 전달').join(' / '); }
+function notePay(n, p){ const b = stripPayNote(n); return p ? [PAY_LABEL[p], b].filter(Boolean).join(' / ') : b; }
 // 원(현금) · 수표 · 달러 따로 집계
 function moneySplit(list){
   const o = { cash:0, chk:0, usd:0, total:0, transfer:0, direct:0 };
@@ -1888,6 +1897,7 @@ function setPay(id, p, on){   // 하객 명단에서 계좌이체 · 직접 전�
   const g = guests.find(x=>x.id===id); if(!g) return;
   g.etc = normEtc(Object.assign({}, on ? {} : g.etc, { pay: on ? p : '' }));
   if(on) g.amountManwon = 0;
+  g.note = notePay(g.note, on ? p : '');   // 비고란에 계좌이체 · 직접 전달 표시
   scheduleGuestSave(id); render();
 }
 function etcWon(g){
@@ -1981,7 +1991,7 @@ function openGuestEtc(id, btn){
 function setAmountValue(id, val){
   const g = guests.find(x=>x.id===id);
   g.amountManwon = Math.max(0, Number(val)||0);
-  if(g.amountManwon > 0 && payOf(g)){ g.etc = normEtc(Object.assign({}, g.etc, { pay:'' })); }   // 금액을 적으면 계좌이체 · 직접 전달 표시 해제
+  if(g.amountManwon > 0 && payOf(g)){ g.etc = normEtc(Object.assign({}, g.etc, { pay:'' })); g.note = stripPayNote(g.note); const ni = document.querySelector(`#tbody tr[data-row="${guests.indexOf(g)}"] input[data-col="4"]`); if(ni) ni.value = g.note; }   // 금액을 적으면 계좌이체 · 직접 전달 표시 해제
   syncAmountCell(id);
   scheduleGuestSave(id);
 }
@@ -2193,7 +2203,7 @@ function render(){
       <td class="denom-cell">
         <div class="bill-line">
           <span class="bill-label">만원 단위</span>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" class="manwon-input${needsCheck ? ' amount-missing-input' : ''}" value="${payOf(g) && !g.amountManwon ? '' : g.amountManwon}" placeholder="${payLabel(g)}" oninput="this.value=this.value.replace(/[^0-9]/g,'');setAmountValue(${g.id},this.value)" onfocus="selSafe(this)" data-col="3" autocomplete="off" ${ro}>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" class="manwon-input${needsCheck ? ' amount-missing-input' : ''}" value="${g.amountManwon}" oninput="this.value=this.value.replace(/[^0-9]/g,'');setAmountValue(${g.id},this.value)" onfocus="selSafe(this)" data-col="3" autocomplete="off" ${ro}>
           <button type="button" class="etc-mini${hasEtcVals(g.etc) ? ' on' : ''}" id="etcb-${g.id}" tabindex="-1" onclick="openGuestEtc(${g.id}, this)" title="기타 권종(달러·수표·5천원권·1천원권) 입력" ${ro ? 'style="display:none"' : ''}>${hasEtcVals(g.etc) ? '기타✓' : '＋기타'}</button>
         </div>
         ${ro ? '' : `<div class="pay-line"><label><input type="checkbox" tabindex="-1" onmousedown="event.preventDefault()" id="payt-${g.id}" ${payOf(g)==='transfer'?'checked':''} onchange="setPay(${g.id},'transfer',this.checked)">계좌이체</label><label><input type="checkbox" tabindex="-1" onmousedown="event.preventDefault()" id="payd-${g.id}" ${payOf(g)==='direct'?'checked':''} onchange="setPay(${g.id},'direct',this.checked)">직접 전달</label></div>`}
@@ -2492,8 +2502,8 @@ async function buildWorkbook(){
     xlCell(wd,'A'+row, idx+1, { border:true, fill });
     xlCell(wd,'B'+row, g.name||'', { border:true, bold:true, fill });
     xlCell(wd,'C'+row, `${g.adultTicket||0}/${g.childTicket||0}`, { border:true, fill });
-    const ac = xlCell(wd,'D'+row, payOf(g) && !guestAmount(g) ? payLabel(g) : guestAmount(g), { border:true, bold:true, color:XL.red, fill });
-    if(!(payOf(g) && !guestAmount(g))) ac.numFmt = '#,##0"원"';
+    const ac = xlCell(wd,'D'+row, guestAmount(g), { border:true, bold:true, color:XL.red, fill });
+    ac.numFmt = '#,##0"원"';
     xlCell(wd,'E'+row, (g.note||'') + (hasEtcVals(g.etc) ? ((g.note ? ' / ' : '') + '[기타] ' + etcSummary(g.etc)) : ''), { border:true, fill });
     xlCell(wd,'F'+row, g.proxySubmitter||'', { border:true, fill });
     xlCell(wd,'G'+row, to24Hour(g.time)||'', { border:true, fill });
@@ -3491,10 +3501,10 @@ document.addEventListener('keydown', function(e){
     const env = $('ep-env');
     env.disabled = cov; env.placeholder = cov ? '묶음' : '1';
     if(cov) env.value = '';
-    $('ep-amount').textContent = epPay ? PAY_LABEL[epPay] : fmt(num('ep-manwon')*10000 + etcWon({ etc: epEtc }));
+    $('ep-amount').textContent = epPay ? '0원' : (fmt(num('ep-manwon')*10000 + etcWon({ etc: epEtc })) + (epEtc && epEtc.usd ? ' + $' + Number(epEtc.usd).toLocaleString('en-US') : ''));
     $('ep-etcline').textContent = epPay ? '' : etcSummary(epEtc);
     const eb = $('ep-etc-btn'); eb.classList.toggle('on', !!epEtc); eb.textContent = epEtc ? '기타✓' : '＋기타'; eb.disabled = !!epPay;
-    const mw = $('ep-manwon'); mw.readOnly = !!epPay; mw.classList.toggle('ep-paid', !!epPay); if(epPay) mw.value = PAY_LABEL[epPay]; else if(/[^0-9]/.test(mw.value)) mw.value = '';
+    const mw = $('ep-manwon'); mw.readOnly = !!epPay; mw.classList.toggle('ep-paid', !!epPay); if(epPay) mw.value = '0';
     $('ep-pay-transfer').checked = epPay === 'transfer'; $('ep-pay-direct').checked = epPay === 'direct';
     $('entryPanel').classList.toggle('paying', !!epPay);
     if(window.lowRender) window.lowRender();
@@ -3512,7 +3522,7 @@ document.addEventListener('keydown', function(e){
   const esc2 = t => String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const envText = (g,i) => g.proxySubmitter ? ('대리 ' + g.proxySubmitter) : ((g.bundleRange && g.bundleRange.start===i && g.bundleRange.end>i) ? ('봉투 ' + (g.bundleRange.end-g.bundleRange.start+1) + '개') : '-');
   const rin = (g, f, v, cls, ph) => `<input class="rin ${cls||''}" type="text" ${cls&&cls.indexOf('n')>=0?'inputmode="numeric" pattern="[0-9]*"':''} data-id="${g.id}" data-f="${f}" value="${esc2(v)}" ${ph?`placeholder="${ph}"`:''} tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
-  const amtHtml = g => payOf(g) && !(guestAmount(g) > 0) ? `<span class="paytag">${esc2(payLabel(g))}</span><button type="button" class="pay-x" data-pay="${g.id}:" tabindex="-1" title="표시 해제">✕</button>`
+  const amtHtml = g => payOf(g) && !(guestAmount(g) > 0) ? `0원<small class="etc-sm paytag">${esc2(payLabel(g))}</small><button type="button" class="pay-x" data-pay="${g.id}:" tabindex="-1" title="계좌이체 · 직접 전달 해제">✕</button>`
     : guestAmount(g) > 0 ? esc2(fmt(guestAmount(g))) + (hasEtcVals(g.etc) ? `<small class="etc-sm">${esc2(etcSummary(g.etc))}</small>` : '')
     : `미입력<span class="pay-mini"><button type="button" data-pay="${g.id}:transfer" tabindex="-1">이체</button><button type="button" data-pay="${g.id}:direct" tabindex="-1">직접</button></span>`;
   const envCellHtml = (g,i,cov) => cov ? esc2(envText(g,i)) : `<div class="inwrap">${rin(g,'envelopeCount',g.envelopeCount||'','n','1')}<span>${g.proxySubmitter ? esc2('대리 '+g.proxySubmitter) : '개'}</span></div>`;
@@ -3577,7 +3587,7 @@ document.addEventListener('keydown', function(e){
     box.addEventListener('click', function(e){
       const pb = e.target.closest && e.target.closest('button[data-pay]');
       if(pb){ const [id, p] = pb.dataset.pay.split(':'), g = guests.find(x=>String(x.id)===id); if(!g) return;
-        g.etc = normEtc(Object.assign({}, p ? {} : g.etc, { pay: p })); if(p) g.amountManwon = 0; scheduleGuestSave(g.id); render(); return; }
+        g.etc = normEtc(Object.assign({}, p ? {} : g.etc, { pay: p })); if(p) g.amountManwon = 0; g.note = notePay(g.note, p); scheduleGuestSave(g.id); render(); return; }
       const b = e.target.closest && e.target.closest('button[data-etc]'); if(!b) return;
       const id = Number(b.dataset.etc), g = guests.find(x=>x.id===id); if(!g) return;
       openEtcPop(b, g.etc, n=>{ g.etc = n; scheduleGuestSave(id); render(); if(window.__etcColMissing) alert('서버에 기타 권종 저장 칸이 아직 없어(SQL 미실행) 이 기기에만 저장됩니다.'); });
@@ -3656,6 +3666,7 @@ document.addEventListener('keydown', function(e){
     cb.addEventListener('change', ()=>{
       epPay = cb.checked ? p : '';
       if(epPay){ epEtc = null; } else { $('ep-manwon').value = ''; }
+      $('ep-note').value = notePay($('ep-note').value, epPay);   // 비고란에 계좌이체 · 직접 전달 자동 기입
       refresh();
       const back = epLastFocus && epLastFocus !== $('ep-manwon') ? epLastFocus : $('ep-name');
       setTimeout(()=>{ try{ back.focus(); }catch(_){} }, 0);
@@ -3694,12 +3705,13 @@ document.addEventListener('keydown', function(e){
   function lowRender(){
     if(typeof session === 'undefined' || session.role !== 'editor') return;
     const list = [];
-    guests.forEach((g,i)=>{ const a = guestAmount(g); if(g.name && g.name.trim() && !payOf(g) && a > 0 && a < 50000) list.push([i,g,a]); });
+    guests.forEach((g,i)=>{ const a = guestAmount(g); if(g.name && g.name.trim() && !payOf(g) && a < 50000) list.push([i,g,a]); });   // 금액 미작성(0원) + 5만원 미만
     const ns = list.map(([i,g,a])=> i+'|'+g.name+'|'+a+'|'+(g.note||'')+'|'+((g.etc&&g.etc.usd)||0)).join(';');
     if(ns === sig) return; sig = ns;
-    document.getElementById('lowCount').textContent = list.length + '명';
-    body.innerHTML = list.length ? `<table><thead><tr><th>No</th><th>성함</th><th>금액</th><th>비고</th></tr></thead><tbody>${list.map(([i,g,a])=>`<tr data-i="${i}" title="하객 명단에서 보기"><td>${i+1}</td><td class="nm">${esc3(g.name)}</td><td class="am">${esc3(fmt(a))}${g.etc && g.etc.usd ? `<small>+$${esc3(g.etc.usd)}</small>` : ''}</td><td class="nt">${esc3(g.note||'')}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="low-none">아직 5만원 미만으로 입력된 하객이 없어요.</div>';
+    const nMiss = list.filter(x=> !x[2]).length;
+    document.getElementById('lowCount').textContent = list.length + '명' + (nMiss ? ` (미작성 ${nMiss})` : '');
+    body.innerHTML = list.length ? `<table><thead><tr><th>No</th><th>성함</th><th>금액</th><th>비고</th></tr></thead><tbody>${list.map(([i,g,a])=>`<tr data-i="${i}" title="하객 명단에서 보기"><td>${i+1}</td><td class="nm">${esc3(g.name)}</td><td class="am${a ? '' : ' miss'}">${a ? esc3(fmt(a)) : '미작성'}${g.etc && g.etc.usd ? `<small>+$${esc3(g.etc.usd)}</small>` : ''}</td><td class="nt">${esc3(g.note||'')}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="low-none">금액 미작성 · 5만원 미만 하객이 없어요. 👍</div>';
   }
   body.addEventListener('click', e=>{
     const tr = e.target.closest && e.target.closest('tr[data-i]'); if(!tr) return;
