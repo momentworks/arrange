@@ -2514,7 +2514,7 @@ async function buildWorkbook(){
     row++;
   });
   wd.getRow(row).height = 26;
-  xlMerge(wd, `A${row}:I${row}`, `합계 ${fmt(s.total)} (원 ${fmt(s.split.cash)} · 수표 ${fmt(s.split.chk)}) · 달러 ${fmtUsd(s.split.usd)} · 접수 ${s.guestCount}명`, { bold:true, size:11, color:XL.navy, fill:XL.beige, border:true });
+  xlMerge(wd, `A${row}:I${row}`, `합계 ${fmt(s.total)} (원화 ${fmt(s.split.cash)} · 수표 ${fmt(s.split.chk)}) · 달러 ${fmtUsd(s.split.usd)} · 접수 ${s.guestCount}명`, { bold:true, size:11, color:XL.navy, fill:XL.beige, border:true });
 
   // 안내 문구(헤더 위 빈 줄)
   xlMerge(wd, 'A6:I6', '※ [관계 구분] 칸(노란색)을 눌러 부 / 모 / 형제자매 / 본인 중에서 선택하면 [관계별집계] 시트에 인원·축의금이 자동으로 집계됩니다.', { size:9, color:XL.gold, h:'left' });
@@ -3095,7 +3095,7 @@ function buildPrintHtml(){
         <thead>${guestHeadRow}</thead>
         <tbody>${rows}</tbody>
       </table>
-      <div class="p-guest-total">합계 ${fmt(s.total)} (원 ${fmt(s.split.cash)} · 수표 ${fmt(s.split.chk)}) · 달러 ${fmtUsd(s.split.usd)} · 접수 ${s.guestCount}명</div>`;
+      <div class="p-guest-total">합계 ${fmt(s.total)} (원화 ${fmt(s.split.cash)} · 수표 ${fmt(s.split.chk)}) · 달러 ${fmtUsd(s.split.usd)} · 접수 ${s.guestCount}명</div>`;
   }
 
   const html = `
