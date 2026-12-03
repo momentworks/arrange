@@ -1098,6 +1098,36 @@
   .aux-yt-none{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:112px; padding:8px; text-align:center; color:#D9DDEE; font-size:12px; font-weight:700; line-height:1.4; }
   .aux-yt-none small{ font-size:10.5px; font-weight:500; color:#9EA4BF; }
   @media (max-width:1000px){ .aux-ticket{ grid-column:span 12 !important; } .aux-metrics{ grid-column:span 12 !important; } }
+  /* 5만원 미만 하객: 필수 확인 (붉은 테두리) */
+  .low-panel{ border:2px solid #D64535 !important; box-shadow:0 0 0 3px rgba(214,69,53,.14), 0 4px 14px rgba(35,41,68,.10) !important; }
+  .low-must{ font-style:normal; font-size:10px; font-weight:800; color:#fff; background:#D64535; border-radius:999px; padding:1px 7px; margin-left:4px; vertical-align:2px; }
+  .low-head span{ color:#D64535 !important; }
+  .low-body{ border-color:#F2C4BC !important; }
+  /* 하객 명단: 계좌이체 · 직접 전달 체크 */
+  .pay-line{ display:flex; justify-content:center; gap:8px; margin-top:3px; }
+  .pay-line label{ display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; color:#2E6F8E; white-space:nowrap; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .pay-line input{ width:14px; height:14px; margin:0; accent-color:#2E6F8E; cursor:pointer; }
+  @media print{ .pay-line{ display:none !important; } }
+  /* 묶음 제출: 얇은 선으로 함께 묶기 */
+  #tbody tr.bd td{ background-color:#FBF8FF; }
+  #tbody tr.bd{ --bt:0 0 0 transparent; --bb:0 0 0 transparent; }
+  #tbody tr.bd-first{ --bt:inset 0 1.5px 0 #9B87D0; } #tbody tr.bd-last{ --bb:inset 0 -1.5px 0 #9B87D0; }
+  #tbody tr.bd td{ box-shadow:var(--bt), var(--bb); }
+  #tbody tr.bd td:first-child{ box-shadow:var(--bt), var(--bb), inset 3px 0 0 #9B87D0; }
+  #tbody tr.bd td:last-child{ box-shadow:var(--bt), var(--bb), inset -1.5px 0 0 #9B87D0; }
+  .v-bundle{ border:1.5px solid #B7A8E0; border-radius:14px; padding:6px 6px 0; margin:0 0 10px; background:#FBF9FF; }
+  .v-bundle-h{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:12px; font-weight:700; color:#6A55A8; padding:2px 6px 6px; }
+  .v-bundle-h span{ font-size:11px; font-weight:500; color:#8b80a8; }
+  .v-bundle .v-card{ margin-bottom:6px; box-shadow:none; }
+  /* 하객 명단 · 금액 구분(만원) 칸: 입력칸 · 붉은 선 · 기타 버튼 · 체크박스가 칸 밖으로 나가지 않게 */
+  #tbody td.denom-cell{ box-sizing:border-box; padding:6px 6px !important; }
+  #tbody td.denom-cell .bill-line{ display:flex !important; align-items:center; justify-content:center; gap:6px !important; width:100%; box-sizing:border-box; padding:0 !important; margin:0; }
+  #tbody td.denom-cell .manwon-input{ flex:1 1 auto !important; width:auto !important; min-width:0 !important; max-width:92px; box-sizing:border-box !important; padding-left:2px !important; padding-right:2px !important; }
+  #tbody td.denom-cell .manwon-input.amount-missing-input{ animation:none; box-shadow:none; }
+  #tbody td.denom-cell .etc-mini{ flex:0 0 auto !important; margin-left:0 !important; }
+  #tbody td.denom-cell .pay-line{ flex-wrap:wrap; gap:2px 6px; margin-top:4px; }
+  #tbody td.denom-cell .pay-line label{ gap:2px; font-size:10.5px; letter-spacing:-.02em; }
+  #tbody td.denom-cell .pay-line input{ width:13px; height:13px; }
   @media print{ .aux-panel, .entry-panel, .ep-ipad-note, .etc-pop{ display:none !important; } }
 
   /* ===== 아이패드 전용 보강 (세로/가로 모두) ===== */
@@ -1395,8 +1425,8 @@
     <div class="ep-recent" id="ep-recent"></div>
   </div>
   <aside class="low-panel" id="lowPanel" aria-label="5만원 미만 하객">
-    <div class="low-head"><b>💡 5만원 미만 하객</b><span id="lowCount">0명</span></div>
-    <div class="low-sub">금액을 입력한 하객 중 5만원 미만 · 계좌이체 · 직접 전달 제외</div>
+    <div class="low-head"><b>💡 5만원 미만 하객 <em class="low-must">필수 확인</em></b><span id="lowCount">0명</span></div>
+    <div class="low-sub">금액을 입력한 하객 중 5만원 미만 내역(계좌이체 · 직접 전달은 제외)</div>
     <div class="low-body" id="lowBody"></div>
   </aside>
   </div>
@@ -1840,6 +1870,26 @@ function moneySplit(list){
   return o;
 }
 const fmtUsd = n => '$' + Number(n||0).toLocaleString('en-US');
+// 묶음 제출: 대리 제출 칸의 범위 라벨("3~5")이 같은 연속 줄 → { 줄번호: 'first' | 'mid' | 'last' }
+function bundlePos(list){
+  const pos = {}, re = /^\d+~\d+$/;
+  let i = 0;
+  while(i < list.length){
+    const lb = String(list[i].proxySubmitter||'').trim();
+    if(re.test(lb)){
+      let j = i; while(j+1 < list.length && String(list[j+1].proxySubmitter||'').trim() === lb) j++;
+      if(j > i){ for(let k=i;k<=j;k++) pos[k] = k===i ? 'first' : k===j ? 'last' : 'mid'; }
+      i = j + 1;
+    } else i++;
+  }
+  return pos;
+}
+function setPay(id, p, on){   // 하객 명단에서 계좌이체 · 직접 전달 체크
+  const g = guests.find(x=>x.id===id); if(!g) return;
+  g.etc = normEtc(Object.assign({}, on ? {} : g.etc, { pay: on ? p : '' }));
+  if(on) g.amountManwon = 0;
+  scheduleGuestSave(id); render();
+}
 function etcWon(g){
   const e = g && g.etc; if(!e) return 0;
   return (e.chk||0)*10000 + (e.b5||0)*5000 + (e.b1||0)*1000;
@@ -1939,6 +1989,7 @@ function syncAmountCell(id){
   const g = guests.find(x=>x.id===id);
   const cell = document.getElementById('amt-'+id);
   if(cell){ cell.textContent = amountText(g); cell.classList.toggle('pay', !!payOf(g)); }
+  { const a = document.getElementById('payt-'+id), b = document.getElementById('payd-'+id); if(a) a.checked = payOf(g)==='transfer'; if(b) b.checked = payOf(g)==='direct'; }
   const el2 = document.getElementById('etc-'+id); if(el2) el2.textContent = etcSummary(g.etc);
   const eb = document.getElementById('etcb-'+id); if(eb){ eb.classList.toggle('on', hasEtcVals(g.etc)); eb.textContent = hasEtcVals(g.etc) ? '기타✓' : '＋기타'; }
   updateAmountCheckHighlight(id);
@@ -2127,12 +2178,13 @@ function render(){
     }
   });
 
+  const bpos = bundlePos(guests);
   tbody.innerHTML = guests.map((g, idx)=>{
     const amount = guestAmount(g);
     const needsCheck = g.name && g.name.trim()!=='' && amount===0 && !payOf(g);
     const envelopeDisabled = ro || (coveredByOther.has(idx) ? 'disabled' : '');
     return `
-    <tr data-row="${idx}" ${ro ? '' : `data-dnd="1" ondragenter="handleRowDragEnter(event)" ondragover="handleRowDragOver(event)" ondragleave="handleRowDragLeave(event)" ondrop="handleRowDrop(event,${g.id})"`}>
+    <tr data-row="${idx}" class="${bpos[idx] ? 'bd bd-'+bpos[idx] : ''}" ${ro ? '' : `data-dnd="1" ondragenter="handleRowDragEnter(event)" ondragover="handleRowDragOver(event)" ondragleave="handleRowDragLeave(event)" ondrop="handleRowDrop(event,${g.id})"`}>
       <td><div class="no-cell">${ro ? '' : `<span class="drag-handle" draggable="true" ondragstart="handleRowDragStart(event,${g.id})" ondragend="handleRowDragEnd(event)" title="드래그해서 순서 변경">⠿</span>`}<span class="num-badge">${idx+1}</span></div></td>
       <td><input class="name-input" type="text" placeholder="하객 성함" value="${g.name}" oninput="updateField(${g.id},'name',this.value)" onfocus="selSafe(this)" data-col="0" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${ro}></td>
       <td><input type="text" class="ticket-input" value="${g.adultTicket}" oninput="this.value=this.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');setTicketValue(${g.id},'adultTicket',this.value)" onfocus="selSafe(this)" data-col="1" autocomplete="off" ${ro}></td>
@@ -2144,6 +2196,7 @@ function render(){
           <input type="text" inputmode="numeric" pattern="[0-9]*" class="manwon-input${needsCheck ? ' amount-missing-input' : ''}" value="${payOf(g) && !g.amountManwon ? '' : g.amountManwon}" placeholder="${payLabel(g)}" oninput="this.value=this.value.replace(/[^0-9]/g,'');setAmountValue(${g.id},this.value)" onfocus="selSafe(this)" data-col="3" autocomplete="off" ${ro}>
           <button type="button" class="etc-mini${hasEtcVals(g.etc) ? ' on' : ''}" id="etcb-${g.id}" tabindex="-1" onclick="openGuestEtc(${g.id}, this)" title="기타 권종(달러·수표·5천원권·1천원권) 입력" ${ro ? 'style="display:none"' : ''}>${hasEtcVals(g.etc) ? '기타✓' : '＋기타'}</button>
         </div>
+        ${ro ? '' : `<div class="pay-line"><label><input type="checkbox" tabindex="-1" onmousedown="event.preventDefault()" id="payt-${g.id}" ${payOf(g)==='transfer'?'checked':''} onchange="setPay(${g.id},'transfer',this.checked)">계좌이체</label><label><input type="checkbox" tabindex="-1" onmousedown="event.preventDefault()" id="payd-${g.id}" ${payOf(g)==='direct'?'checked':''} onchange="setPay(${g.id},'direct',this.checked)">직접 전달</label></div>`}
       </td>
       <td><span class="amount-val${needsCheck ? ' amount-missing' : ''}${payOf(g) ? ' pay' : ''}" id="amt-${g.id}">${amountText(g)}</span><div class="etc-line" id="etc-${g.id}">${esc(etcSummary(g.etc))}</div></td>
       <td><input class="envelope-input" id="envelope-${g.id}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="${coveredByOther.has(idx) ? '묶음' : '-'}" value="${g.envelopeCount||''}" oninput="this.value=this.value.replace(/[^0-9]/g,'');updateEnvelopeCount(${g.id},this.value)" onfocus="selSafe(this)" data-col="6" autocomplete="off" ${envelopeDisabled}></td>
@@ -2167,16 +2220,19 @@ function renderViewerCards(){
     el.innerHTML = '<div style="text-align:center;color:var(--ink-soft);font-size:13px;padding:30px 0;">아직 접수된 하객이 없습니다.</div>';
     return;
   }
+  const bpos = bundlePos(entered);
   el.innerHTML = entered.map((g, idx)=>{
     const amount = guestAmount(g);
+    const bo = bpos[idx] === 'first' ? `<div class="v-bundle"><div class="v-bundle-h">📦 함께 제출 <b>${entered.filter(x=> String(x.proxySubmitter||'').trim() === String(g.proxySubmitter||'').trim()).length}명</b><span>봉투 한 번에 받은 하객</span></div>` : '';
+    const bc = bpos[idx] === 'last' ? '</div>' : '';
     const metaParts = [];
     if((Number(g.adultTicket)||0)!==0) metaParts.push(`식권(성인) ${g.adultTicket}`);
     if((Number(g.childTicket)||0)!==0) metaParts.push(`식권(소인) ${g.childTicket}`);
     if(hasEtcVals(g.etc)) metaParts.push(`기타 ${esc(etcSummary(g.etc))}`);
-    if(g.proxySubmitter) metaParts.push(`대리 ${esc(g.proxySubmitter)}`);
+    if(g.proxySubmitter && !bpos[idx]) metaParts.push(`대리 ${esc(g.proxySubmitter)}`);
     metaParts.push(g.time || '-');
-    return `
-    <div class="v-card">
+    return bo + `
+    <div class="v-card${bpos[idx] ? ' in-bundle' : ''}">
       <div class="v-card-top">
         <span class="v-card-no">${idx+1}</span>
         <span class="v-card-name">${esc(g.name)}</span>
@@ -2184,7 +2240,7 @@ function renderViewerCards(){
       </div>
       <div class="v-card-meta">${metaParts.join(' · ')}</div>
       ${g.note ? `<div class="v-card-note">${esc(g.note)}</div>` : ''}
-    </div>`;
+    </div>` + bc;
   }).join('');
 }
 
